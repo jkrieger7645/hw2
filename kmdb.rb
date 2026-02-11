@@ -75,16 +75,57 @@
 # ====================
 # Christian Bale
 
-# Delete existing data, so you'll start fresh each time this script is run.
-# Use `Model.destroy_all` code.
-# TODO!
+Role.destroy_all
+Movie.destroy_all
+Actor.destroy_all
+Agent.destroy_all
+Studio.destroy_all
+
 
 # Generate models and tables, according to the domain model.
-# TODO!
+# # Done: models + migrations generated and migrated already.
+# 
 
 # Insert data into the database that reflects the sample data shown above.
 # Do not use hard-coded foreign key IDs.
-# TODO!
+warner = Studio.create!(name: "Warner Bros.")
+
+begins = Movie.create!(title: "Batman Begins", year_released: 2005, rated: "PG-13", studio: warner)
+dark_knight = Movie.create!(title: "The Dark Knight", year_released: 2008, rated: "PG-13", studio: warner)
+rises = Movie.create!(title: "The Dark Knight Rises", year_released: 2012, rated: "PG-13", studio: warner)
+
+agent = Agent.create!(name: "Agent")
+
+bale = Actor.create!(name: "Christian Bale", agent: agent)
+caine = Actor.create!(name: "Michael Caine")
+neeson = Actor.create!(name: "Liam Neeson")
+holmes = Actor.create!(name: "Katie Holmes")
+oldman = Actor.create!(name: "Gary Oldman")
+ledger = Actor.create!(name: "Heath Ledger")
+eckhart = Actor.create!(name: "Aaron Eckhart")
+gyllenhaal = Actor.create!(name: "Maggie Gyllenhaal")
+hardy = Actor.create!(name: "Tom Hardy")
+levitt = Actor.create!(name: "Joseph Gordon-Levitt")
+hathaway = Actor.create!(name: "Anne Hathaway")
+
+Role.create!(movie: begins, actor: bale, character_name: "Bruce Wayne")
+Role.create!(movie: begins, actor: caine, character_name: "Alfred")
+Role.create!(movie: begins, actor: neeson, character_name: "Ra's Al Ghul")
+Role.create!(movie: begins, actor: holmes, character_name: "Rachel Dawes")
+Role.create!(movie: begins, actor: oldman, character_name: "Commissioner Gordon")
+
+Role.create!(movie: dark_knight, actor: bale, character_name: "Bruce Wayne")
+Role.create!(movie: dark_knight, actor: ledger, character_name: "Joker")
+Role.create!(movie: dark_knight, actor: eckhart, character_name: "Harvey Dent")
+Role.create!(movie: dark_knight, actor: caine, character_name: "Alfred")
+Role.create!(movie: dark_knight, actor: gyllenhaal, character_name: "Rachel Dawes")
+
+Role.create!(movie: rises, actor: bale, character_name: "Bruce Wayne")
+Role.create!(movie: rises, actor: oldman, character_name: "Commissioner Gordon")
+Role.create!(movie: rises, actor: hardy, character_name: "Bane")
+Role.create!(movie: rises, actor: levitt, character_name: "John Blake")
+Role.create!(movie: rises, actor: hathaway, character_name: "Selina Kyle")
+
 
 # Prints a header for the movies output
 puts "Movies"
@@ -92,7 +133,10 @@ puts "======"
 puts ""
 
 # Query the movies data and loop through the results to display the movies output.
-# TODO!
+Movie.includes(:studio).order(:year_released).each do |m|
+  puts "#{m.title.ljust(22)} #{m.year_released.to_s.ljust(14)} #{m.rated.ljust(5)} #{m.studio.name}"
+end
+
 
 # Prints a header for the cast output
 puts ""
@@ -101,7 +145,10 @@ puts "========"
 puts ""
 
 # Query the cast data and loop through the results to display the cast output for each movie.
-# TODO!
+Role.joins(:movie, :actor).order("movies.year_released ASC, roles.id ASC").each do |r|
+  puts "#{r.movie.title.ljust(22)} #{r.actor.name.ljust(20)} #{r.character_name}"
+end
+
 
 # Prints a header for the agent's list of represented actors output
 puts ""
@@ -110,4 +157,7 @@ puts "===================="
 puts ""
 
 # Query the actor data and loop through the results to display the agent's list of represented actors output.
-# TODO!
+Actor.where.not(agent_id: nil).order(:name).each do |a|
+  puts a.name
+end
+
